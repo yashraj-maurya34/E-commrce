@@ -11,7 +11,7 @@ console.log("API Secret:", process.env.CLOUDINARY_API_SECRET ? "Loaded" : "Missi
 import app from './app.js';
 import connectDB from './config/db.js';
 
-const PORT = process.env.PORT || 5000;
+const PORT =process.env.PORT || 5000;
 
 connectDB().then((dbReady) => {
   app.locals.dbReady = dbReady;
