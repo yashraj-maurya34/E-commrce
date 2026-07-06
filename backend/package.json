@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
+    "build": "echo Build successful",
     "seed": "node src/seed.js"
   },
   "dependencies": {
