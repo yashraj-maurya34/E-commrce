@@ -17,11 +17,25 @@ import userRoutes from './routes/user.routes.js';
 import { errorHandler, notFound } from './middleware/error.middleware.js';
 
 const app = express();
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigins = [
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  process.env.CLIENT_URL,
+  process.env.CLIENT_URLS
+].filter(Boolean).flatMap((origin) => origin.split(',').map((item) => item.trim()));
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  credentials: true
+};
 
 app.use(helmet());
 app.use(compression());
-app.use(cors({ origin: allowedOrigin, credentials: true }));
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
