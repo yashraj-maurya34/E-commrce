@@ -29,6 +29,7 @@ export default function AdminDashboard() {
   const [product, setProduct] = useState(emptyProduct);
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState('');
+  const [pageError, setPageError] = useState('');
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
