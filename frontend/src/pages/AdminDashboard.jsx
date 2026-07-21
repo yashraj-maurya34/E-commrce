@@ -39,19 +39,25 @@ export default function AdminDashboard() {
 
   const load = async () => {
     setLoading(true);
-    const [summaryRes, analyticsRes, productRes, orderRes, userRes] = await Promise.all([
-      api.get('/admin/summary'),
-      api.get('/admin/analytics/sales?days=30'),
-      api.get('/products?limit=48'),
-      api.get('/orders'),
-      api.get('/users')
-    ]);
-    setSummary(summaryRes.data);
-    setAnalytics(analyticsRes.data);
-    setProducts(productRes.data.products);
-    setOrders(orderRes.data.orders);
-    setUsers(userRes.data.users);
-    setLoading(false);
+    setPageError('');
+    try {
+      const [summaryRes, analyticsRes, productRes, orderRes, userRes] = await Promise.all([
+        api.get('/admin/summary'),
+        api.get('/admin/analytics/sales?days=30'),
+        api.get('/products?limit=48'),
+        api.get('/orders'),
+        api.get('/users')
+      ]);
+      setSummary(summaryRes.data);
+      setAnalytics(analyticsRes.data);
+      setProducts(productRes.data.products);
+      setOrders(orderRes.data.orders);
+      setUsers(userRes.data.users);
+    } catch (err) {
+      setPageError(err.response?.data?.message || 'Admin dashboard failed to load');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
@@ -143,6 +149,7 @@ export default function AdminDashboard() {
         <button className="btn-secondary" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /> Refresh</button>
       </div>
       {message && <p className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{message}</p>}
+      {pageError && <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{pageError}</p>}
       {uploadError && <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{uploadError}</p>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

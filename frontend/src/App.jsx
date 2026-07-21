@@ -1,5 +1,5 @@
 import React from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import Footer from './components/Footer.jsx';
 import Header from './components/Header.jsx';
 import AdminDashboard from './pages/AdminDashboard.jsx';
@@ -19,10 +19,21 @@ import ResetPassword from './pages/ResetPassword.jsx';
 import Wishlist from './pages/Wishlist.jsx';
 import { useAuth } from './context/AuthContext.jsx';
 
+const AdminAccessDenied = () => (
+  <section className="mx-auto max-w-md px-4 py-16 text-center">
+    <div className="rounded-md border border-ink/10 bg-white p-6">
+      <p className="label">Admin</p>
+      <h1 className="mt-2 text-3xl font-black">Admin access required</h1>
+      <p className="mt-3 text-sm text-ink/60">Please login with an admin account to open this page.</p>
+      <Link to="/login" className="btn-primary mt-5">Login as admin</Link>
+    </div>
+  </section>
+);
+
 const Protected = ({ children, admin = false }) => {
   const { user, isAdmin } = useAuth();
   if (!user) return <Navigate to="/login" replace />;
-  if (admin && !isAdmin) return <Navigate to="/" replace />;
+  if (admin && !isAdmin) return <AdminAccessDenied />;
   return children;
 };
 
