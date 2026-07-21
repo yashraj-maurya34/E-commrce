@@ -1,3 +1,4 @@
+import React from "react";
 import { BarChart3, Boxes, IndianRupee, PackagePlus, RefreshCw, ShoppingCart, Users } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import api from '../api/client.js';
@@ -180,7 +181,7 @@ export default function AdminDashboard() {
             {analytics.topProducts.map((item) => (
               <div key={item._id} className="rounded-md bg-paper p-3">
                 <p className="font-bold">{item.name}</p>
-                <p className="text-sm text-ink/60">{item.quantity} sold · {money(item.revenue)}</p>
+                <p className="text-sm text-ink/60">{item.quantity} sold ï¿½ {money(item.revenue)}</p>
               </div>
             ))}
             {!analytics.topProducts.length && <p className="text-sm text-ink/60">No top products yet.</p>}
@@ -220,7 +221,7 @@ export default function AdminDashboard() {
               {products.map((item) => (
                 <div key={item._id} className="rounded-md bg-paper p-3">
                   <p className="font-bold">{item.name}</p>
-                  <p className="text-sm text-ink/60">{money(item.price)} · {item.countInStock} in stock</p>
+                  <p className="text-sm text-ink/60">{money(item.price)} ï¿½ {item.countInStock} in stock</p>
                   <div className="mt-3 flex gap-2">
                     <button className="btn-secondary px-3 py-1.5" onClick={() => editProduct(item)}>Edit</button>
                     <button className="btn-secondary px-3 py-1.5 text-red-700" onClick={() => deleteProduct(item._id)}>Delete</button>
@@ -235,8 +236,8 @@ export default function AdminDashboard() {
             <div className="space-y-2">
               {orders.map((order) => (
                 <div key={order._id} className="grid gap-2 rounded-md bg-paper p-3 md:grid-cols-[1fr_auto_auto] md:items-center">
-                  <span className="font-bold">#{order._id.slice(-8)} · {money(order.totalPrice)}</span>
-                  <span className="capitalize">{order.user?.name || 'Customer'} · {order.status}</span>
+                  <span className="font-bold">#{order._id.slice(-8)} ï¿½ {money(order.totalPrice)}</span>
+                  <span className="capitalize">{order.user?.name || 'Customer'} ï¿½ {order.status}</span>
                   <select className="field" value={order.status} onChange={(e) => updateStatus(order._id, e.target.value)}>
                     {statuses.map((status) => <option key={status}>{status}</option>)}
                   </select>
