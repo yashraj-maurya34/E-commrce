@@ -29,6 +29,8 @@ export default function AdminDashboard() {
   const [editingId, setEditingId] = useState(null);
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
 
   const maxDailyRevenue = useMemo(
     () => Math.max(...analytics.daily.map((item) => item.revenue), 1),
@@ -55,10 +57,19 @@ export default function AdminDashboard() {
   useEffect(() => { load(); }, []);
 
   const upload = async (file) => {
-    const form = new FormData();
-    form.append('image', file);
-    const { data } = await api.post('/uploads/image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
-    setProduct((current) => ({ ...current, images: [...current.images, data.image] }));
+    setUploadError('');
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append('image', file);
+      const { data } = await api.post('/uploads/image', form, { headers: { 'Content-Type': 'multipart/form-data' } });
+      setProduct((current) => ({ ...current, images: [...current.images, data.image] }));
+      setMessage('Image uploaded successfully');
+    } catch (err) {
+      setUploadError(err.response?.data?.message || 'Image upload failed');
+    } finally {
+      setUploading(false);
+    }
   };
 
   const saveProduct = async (e) => {
@@ -132,6 +143,7 @@ export default function AdminDashboard() {
         <button className="btn-secondary" onClick={load} disabled={loading}><RefreshCw className="h-4 w-4" /> Refresh</button>
       </div>
       {message && <p className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-700">{message}</p>}
+      {uploadError && <p className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-700">{uploadError}</p>}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {statCards.map(([label, value, Icon]) => (
@@ -183,7 +195,8 @@ export default function AdminDashboard() {
           <label><span className="label">Description</span><textarea className="field mt-1 min-h-28" value={product.description} onChange={(e) => setProduct({ ...product, description: e.target.value })} required /></label>
           <label className="block rounded-md border border-dashed border-ink/20 p-3 text-sm font-bold">
             Upload image
-            <input className="mt-2 block text-sm" type="file" accept="image/*" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+            <input className="mt-2 block text-sm" type="file" accept="image/*" disabled={uploading} onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
+            {uploading && <p className="mt-2 text-sm text-ink/60">Uploading image...</p>}
           </label>
           {!!product.images.length && <div className="flex flex-wrap gap-2">{product.images.map((img) => <img key={img.url} src={img.url} alt="" className="h-16 w-16 rounded object-cover" />)}</div>}
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={product.featured} onChange={(e) => setProduct({ ...product, featured: e.target.checked })} /> Featured</label>
